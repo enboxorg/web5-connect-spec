@@ -902,9 +902,9 @@ non-`$ref` rule set in `structure`**.
 | Installed on the owner's node | The wallet |
 |---|---|
 | Nothing | Installs the requested definition |
-| The requested definition, missing `$keyAgreement` on top-level `definition` or any non-`$ref` path when key agreement is required | Installs it again, with keys on all of them |
-| The requested definition, with the owner's keys | Does nothing |
-| A different definition (comparing everything except `$keyAgreement` and `$encryption`) | ****MUST NOT**** replace it unless the user explicitly approves the replacement |
+| Same authored policy (comparing everything except `$keyAgreement`, `$encryption`, and top-level `metadata`), missing `$keyAgreement` on top-level `definition` or any non-`$ref` path when key agreement is required | Installs the **installed** definition again with owner keys on all of them (preserving the owner's existing `metadata`) |
+| Same authored policy, with the owner's keys | Does nothing (preserving the owner's existing `metadata`) |
+| A different authored policy (comparing everything except `$keyAgreement`, `$encryption`, and top-level `metadata`) | ****MUST NOT**** replace it unless the user explicitly approves the replacement |
 | Any definition whose `$keyAgreement` keys are not the owner's | ****MUST**** refuse the request |
 
 A module that is requested with no scopes and is named in another requested
@@ -1236,10 +1236,11 @@ Which of the resulting grants are delegated is given under
   `enc` for the envelope it expects, checks `typ` and `cty`, and rejects weak
   X25519 inputs. Signatures are always by `did:jwk`, so verifying one needs no
   network access.
-- **What the application says about itself is unverified.** Its name, icon,
-  and device details are shown to the user and recorded, within fixed size
-  limits, as claims. Only an origin the wallet learned by its own means is
-  more than a claim.
+- **What the application says about itself and its modules is unverified.** Its name, icon,
+  device details, and any `moduleDefinition.metadata` (`title`, `description`, `agentGuidance`)
+  are unverified claims within fixed size limits. Only an origin the wallet learned by its own
+  means is more than a claim. When a module is already installed, a wallet ****SHOULD**** display
+  and preserve the owner's installed `metadata` rather than an incoming requester's copy.
 - **An application cannot choose the user's encryption keys.** A request that
   supplies `$keyAgreement` is refused. The wallet derives every key from the
   owner's root key, and refuses to proceed where it finds an installed module
